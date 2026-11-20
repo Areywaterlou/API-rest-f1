@@ -1,73 +1,99 @@
-export { default as Circuit } from './Circuit.js';
-export { default as GrandPrix } from './GrandPrix.js';
-export { default as Equipe } from './Equipe.js';
-export { default as Voiture } from './Voiture.js';
-export { default as Pilote } from './Pilote.js';
-export { default as Resultat } from './Resultat.js';
-export { default as ClassementPilote } from './ClassementPilote.js';
-export { default as ClassementConstructeur } from './ClassementConstructeur.js';
-
 import express from 'express';
 import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { getAllCircuits, getCircuitById } from './controllers/circuitController.js';
-import { getAllEquipes, getEquipeById } from './controllers/equipeController.js';
-import { getAllPilotes, getPiloteById, createPilote } from './controllers/piloteController.js';
+import { notFoundHandler, errorHandler } from './utils/errors.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import * as accueil from './controller/accueilController.js';
+import * as circuit from './controller/circuitController.js';
+import * as equipe from './controller/equipeController.js';
+import * as voiture from './controller/voitureController.js';
+import * as pilote from './controller/piloteController.js';
+import * as grandPrix from './controller/grandPrixController.js';
+import * as resultat from './controller/resultatController.js';
+import * as classement from './controller/classementController.js';
+
+const PORT = process.env.PORT || 3000;
+
+// --- Chargement des données en mémoire (une seule fois, au démarrage) ---
+let f1Data;
+try {
+  f1Data = JSON.parse(fs.readFileSync(new URL('../data.json', import.meta.url), 'utf8'));
+} catch (err) {
+  console.error(`Impossible de charger data.json : ${err.message}`);
+  process.exit(1);
+}
 
 const app = express();
-const port = 3000;
-
 app.use(express.json());
 
-/**
- * Méthode pour charger le fichier des données
- */
-let f1Data = {};
-try {
-  const dataPath = path.join(__dirname, '../data.json');
-  const rawData = fs.readFileSync(dataPath, 'utf8');
-  f1Data = JSON.parse(rawData);
-  console.log("Données de data.json chargées avec succès !");
-} catch (error) {
-  console.error("Erreur lors de la lecture du fichier data.json :", error.message);
-}
-/**
- * Route principale
- */
-app.get('/', (req, res) => {
-  res.status(200).json({
-    message: "Bienvenue sur l'API REST Formule 1",
-    dataLoaded: Object.keys(f1Data).length > 0
-  });
-});
+// Les contrôleurs reçoivent les données en 3e argument : (req, res, f1Data)
+const h = controleur => (req, res) => controleur(req, res, f1Data);
 
-// Routes Pilotes
-app.get('/pilotes', (req, res) => getAllPilotes(req, res, f1Data));
-app.get('/pilotes/:id', (req, res) => getPiloteById(req, res, f1Data));
-app.post('/pilotes', (req, res) => createPilote(req, res, f1Data));
+// --- Routes ---
+app.get('/', h(accueil.getAccueil));
 
-// Routes Circuits
-app.get('/circuits', (req, res) => getAllCircuits(req, res, f1Data));
-app.get('/circuits/:id', (req, res) => getCircuitById(req, res, f1Data));
+// Circuits
+app.get('/circuits', h(circuit.getAllCircuits));
+app.post('/circuits', h(circuit.createCircuit));
+app.get('/circuits/:id', h(circuit.getCircuitById));
+app.put('/circuits/:id', h(circuit.replaceCircuit));
+app.patch('/circuits/:id', h(circuit.updateCircuit));
+app.delete('/circuits/:id', h(circuit.deleteCircuit));
+app.get('/circuits/:id/grands-prix', h(circuit.getGrandsPrixDuCircuit));
 
-// Routes Équipes
-app.get('/equipes', (req, res) => getAllEquipes(req, res, f1Data));
-app.get('/equipes/:id', (req, res) => getEquipeById(req, res, f1Data));// Routes Pilotes
-app.get('/pilotes', (req, res) => getAllPilotes(req, res, f1Data));
-app.get('/pilotes/:id', (req, res) => getPiloteById(req, res, f1Data));
+// Équipes
+app.get('/equipes', h(equipe.getAllEquipes));
+app.post('/equipes', h(equipe.createEquipe));
+app.get('/equipes/:id', h(equipe.getEquipeById));
+app.put('/equipes/:id', h(equipe.replaceEquipe));
+app.patch('/equipes/:id', h(equipe.updateEquipe));
+app.delete('/equipes/:id', h(equipe.deleteEquipe));
+app.get('/equipes/:id/pilotes', h(equipe.getPilotesDeLEquipe));
+app.get('/equipes/:id/voitures', h(equipe.getVoituresDeLEquipe));
+app.get('/equipes/:id/classement', h(equipe.getClassementDeLEquipe));
 
-// Routes Circuits
-app.get('/circuits', (req, res) => getAllCircuits(req, res, f1Data));
-app.get('/circuits/:id', (req, res) => getCircuitById(req, res, f1Data));
+// Voitures
+app.get('/voitures', h(voiture.getAllVoitures));
+app.post('/voitures', h(voiture.createVoiture));
+app.get('/voitures/:id', h(voiture.getVoitureById));
+app.put('/voitures/:id', h(voiture.replaceVoiture));
+app.patch('/voitures/:id', h(voiture.updateVoiture));
+app.delete('/voitures/:id', h(voiture.deleteVoiture));
 
-// Routes Équipes
-app.get('/equipes', (req, res) => getAllEquipes(req, res, f1Data));
-app.get('/equipes/:id', (req, res) => getEquipeById(req, res, f1Data));
+// Pilotes
+app.get('/pilotes', h(pilote.getAllPilotes));
+app.post('/pilotes', h(pilote.createPilote));
+app.get('/pilotes/:id', h(pilote.getPiloteById));
+app.put('/pilotes/:id', h(pilote.replacePilote));
+app.patch('/pilotes/:id', h(pilote.updatePilote));
+app.delete('/pilotes/:id', h(pilote.deletePilote));
+app.get('/pilotes/:id/resultats', h(pilote.getResultatsDuPilote));
+app.get('/pilotes/:id/classement', h(pilote.getClassementDuPilote));
 
-app.listen(port, () => {
-  console.log(`Serveur F1 en écoute sur http://localhost:${port}`);
+// Grands prix
+app.get('/grands-prix', h(grandPrix.getAllGrandsPrix));
+app.post('/grands-prix', h(grandPrix.createGrandPrix));
+app.get('/grands-prix/:id', h(grandPrix.getGrandPrixById));
+app.put('/grands-prix/:id', h(grandPrix.replaceGrandPrix));
+app.patch('/grands-prix/:id', h(grandPrix.updateGrandPrix));
+app.delete('/grands-prix/:id', h(grandPrix.deleteGrandPrix));
+app.get('/grands-prix/:id/resultats', h(grandPrix.getResultatsDuGrandPrix));
+app.post('/grands-prix/:id/resultats', h(resultat.createResultat));
+
+// Résultats
+app.get('/resultats', h(resultat.getAllResultats));
+app.get('/resultats/:id', h(resultat.getResultatById));
+app.put('/resultats/:id', h(resultat.replaceResultat));
+app.patch('/resultats/:id', h(resultat.updateResultat));
+app.delete('/resultats/:id', h(resultat.deleteResultat));
+
+// Classements (lecture seule)
+app.get('/classements/pilotes', h(classement.getClassementPilotes));
+app.get('/classements/constructeurs', h(classement.getClassementConstructeurs));
+
+// --- Gestion des erreurs : toujours après les routes ---
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+app.listen(PORT, () => {
+  console.log(`API Formule 1 démarrée sur http://localhost:${PORT}`);
 });
