@@ -6,6 +6,8 @@ Auteur : Arthur Reymond (monôme).
 L'API décrit la saison 2026 de Formule 1 : circuits, grands prix, équipes, voitures, pilotes, résultats et classements.
 Les réponses suivent le principe **HATEOAS** : chaque ressource et chaque collection contient un objet `_links` avec les liens de navigation.
 
+Une **interface web minimale** est aussi disponible sur `/ui` pour parcourir l'API en cliquant (voir la section 2).
+
 ## 1. Spécification du système
 
 ### Diagramme de classes métier
@@ -54,6 +56,7 @@ Les règles ci-dessous sont définies dans la spécification OpenAPI et appliqu�
 | Grands prix | `GET/POST /grands-prix`, `GET/PUT/PATCH/DELETE /grands-prix/{id}`, `GET /grands-prix/{id}/resultats`, `POST /grands-prix/{id}/resultats` |
 | Résultats | `GET /resultats`, `GET/PUT/PATCH/DELETE /resultats/{id}` |
 | Classements | `GET /classements/pilotes`, `GET /classements/constructeurs` |
+| Interface web | `GET /ui` (page HTML, hors spécification OpenAPI) |
 
 Des filtres sont disponibles en paramètres de requête : `pays` (circuits, équipes), `equipeId` (voitures, pilotes), `nationalite` (pilotes), `circuitId` (grands prix), `grandPrixId` et `piloteId` (résultats).
 
@@ -90,6 +93,17 @@ curl -X PATCH http://localhost:3000/circuits/albert_park \
 ```
 
 Les données sont chargées en mémoire au démarrage depuis `data.json` : les modifications faites via l'API ne sont pas sauvegardées et un redémarrage restaure le jeu de données d'origine (tests déterministes).
+
+### Interface web (`/ui`)
+
+Une fois le serveur lancé, ouvrir **http://localhost:3000/ui** permet de se promener dans l'API sans écrire d'URL ni de requête :
+
+- un menu et des tuiles donnent accès à chaque collection (circuits, équipes, pilotes, grands prix, résultats, classements…) ;
+- chaque collection s'affiche en tableau, avec un champ de filtre ; un clic sur une ligne ouvre la ressource ;
+- sur une ressource, les clés étrangères (`equipeId`, `piloteId`, `circuitId`, `grandPrixId`) et les liens liés (résultats, classement, circuit…) sont cliquables ;
+- un bouton « Supprimer » appelle `DELETE` et affiche l'erreur de l'API en cas de conflit (par exemple 409 si une équipe a encore des pilotes).
+
+L'interface est une simple page HTML (`public/index.html`) sans dépendance : elle ne connaît aucune URL de l'API en dehors de `/` et navigue uniquement grâce aux liens HATEOAS (`_links`) renvoyés par le serveur. Elle ne fait pas partie de la spécification OpenAPI : l'API reste utilisable seule, avec `curl` ou Swagger.
 
 ## 3. Jeu de données
 
