@@ -57,6 +57,7 @@ Les règles ci-dessous sont définies dans la spécification OpenAPI et appliqu�
 | Résultats | `GET /resultats`, `GET/PUT/PATCH/DELETE /resultats/{id}` |
 | Classements | `GET /classements/pilotes`, `GET /classements/constructeurs` |
 | Interface web | `GET /ui` (page HTML, hors spécification OpenAPI) |
+| Documentation | `GET /docs`, `GET /openapi.yaml` (hors spécification OpenAPI) |
 
 Des filtres sont disponibles en paramètres de requête : `pays` (circuits, équipes), `equipeId` (voitures, pilotes), `nationalite` (pilotes), `circuitId` (grands prix), `grandPrixId` et `piloteId` (résultats).
 
@@ -80,7 +81,8 @@ Le serveur écoute sur **http://localhost:3000**.
 
 - Point d'entrée de l'API : http://localhost:3000/
 - Interface web pour naviguer en cliquant : http://localhost:3000/ui
-- Documentation : ouvrir `openapi.yaml` dans https://editor.swagger.io
+- Documentation Swagger interactive : http://localhost:3000/docs (spécification brute : http://localhost:3000/openapi.yaml)
+- Alternative : ouvrir `openapi.yaml` dans https://editor.swagger.io
 
 Exemples :
 

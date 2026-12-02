@@ -519,6 +519,19 @@ describe('Interface web', () => {
     assert.match(r.text, /API Formule 1/);
   });
 
+  it('GET /docs affiche Swagger UI', async () => {
+    const r = await call('GET', '/docs');
+    assert.equal(r.status, 200);
+    assert.match(r.headers.get('content-type') || '', /text\/html/);
+    assert.match(r.text, /swagger/i);
+  });
+
+  it('GET /openapi.yaml renvoie la spécification brute', async () => {
+    const r = await call('GET', '/openapi.yaml');
+    assert.equal(r.status, 200);
+    assert.match(r.text, /openapi: 3\.0\.3/);
+  });
+
   it('GET / reste le point d’entrée JSON de l’API', async () => {
     const r = await call('GET', '/');
     assert.match(r.headers.get('content-type') || '', /application\/json/);

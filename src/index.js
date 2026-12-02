@@ -3,6 +3,8 @@ import fs from 'fs';
 import { notFoundHandler, errorHandler } from './utils/errors.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import swaggerUi from 'swagger-ui-express';
+import * as yaml from 'js-yaml';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 import * as accueil from './controller/accueilController.js';
@@ -28,6 +30,11 @@ try {
 const app = express();
 app.use(express.json());
 app.use('/ui', express.static(path.join(__dirname, '..', 'public')));
+
+const specPath = path.join(__dirname, '..', 'openapi.yaml');
+const specDocument = yaml.load(fs.readFileSync(specPath, 'utf8'));
+app.get('/openapi.yaml', (req, res) => res.type('application/yaml').send(fs.readFileSync(specPath, 'utf8')));
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(specDocument, { customSiteTitle: 'API Formule 1 – Documentation' }));
 
 // Les contrôleurs reçoivent les données en 3e argument : (req, res, f1Data)
 const h = controleur => (req, res) => controleur(req, res, f1Data);
