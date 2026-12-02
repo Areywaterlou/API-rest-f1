@@ -10,12 +10,6 @@ Une **interface web minimale** est aussi disponible sur `/ui` pour parcourir l'A
 
 ## 1. Spécification du système
 
-### Diagramme de classes métier
-
-![Diagramme de classes](docs/diagramme-classes.jpg)
-
-> Remplacer par le diagramme mis à jour (sans `numero` dans Equipe, avec `statut` dans Resultat) et placer le fichier dans `docs/`.
-
 ### Entités
 
 | Entité | Champs | Relations |
