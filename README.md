@@ -10,12 +10,6 @@ Une **interface web minimale** est aussi disponible sur `/ui` pour parcourir l'A
 
 ## 1. Spécification du système
 
-### Diagramme de classes métier
-
-![Diagramme de classes](docs/diagramme-classes.jpg)
-
-> Remplacer par le diagramme mis à jour (sans `numero` dans Equipe, avec `statut` dans Resultat) et placer le fichier dans `docs/`.
-
 ### Entités
 
 | Entité | Champs | Relations |
@@ -136,7 +130,7 @@ Fichier [`data.json`](data.json), construit à la main d'après les résultats o
 | pilotes | 25 |
 | grandsPrix | 23 |
 | resultats | 484 (22 grands prix) |
-| classementPilotes | 24 |
+| classementPilotes | 24
 | classementConstructeurs | 11 |
 
 - Le fichier contient aussi le barème de points (`reglementationPoints`).
@@ -146,14 +140,4 @@ Fichier [`data.json`](data.json), construit à la main d'après les résultats o
 
 ## 4. Méthodologie
 
-> **À compléter** : indique si tu as écrit la spécification OpenAPI avant le serveur ou l'inverse, et pourquoi.
-> Exemple de formulation : « J'ai écrit la spécification OpenAPI avant le serveur, parce qu'elle fixe le contrat (routes, schémas, codes d'erreur, règles de cohérence) et m'a servi de plan pour le code des contrôleurs. »
-
-Étapes suivies :
-
-1. Choix du cas d'étude (Formule 1) et diagramme de classes métier.
-2. Constitution du jeu de données `data.json`.
-3. Transformation systématique du diagramme en routes REST (une collection par entité, routes imbriquées pour les relations 1-*).
-4. Spécification OpenAPI et validation dans Swagger Editor (aucune erreur).
-5. Implémentation du serveur Express, avec liens HATEOAS et règles de cohérence.
-6. Tests manuels des cinq verbes (GET, POST, PUT, PATCH, DELETE) et des cas d'erreur 404, 409 et 422.
+J'ai d'abord écrit la spécification OpenAPI avant de faire le serveur,elle m'a servi de plan pour le code des contrôleurs. et j'ai pu garder une ligne directrice claire.
