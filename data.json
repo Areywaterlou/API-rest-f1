@@ -4637,90 +4637,486 @@
       "statut": "DNS",
       "points": 0,
       "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-verstappen",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "verstappen",
+      "position": 1,
+      "statut": "classe",
+      "points": 25,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-norris",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "norris",
+      "position": 2,
+      "statut": "classe",
+      "points": 18,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-piastri",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "piastri",
+      "position": 3,
+      "statut": "classe",
+      "points": 15,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-antonelli",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "antonelli",
+      "position": 4,
+      "statut": "classe",
+      "points": 12,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-gasly",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "gasly",
+      "position": 5,
+      "statut": "classe",
+      "points": 10,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-colapinto",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "colapinto",
+      "position": 6,
+      "statut": "classe",
+      "points": 8,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-hamilton",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "hamilton",
+      "position": 7,
+      "statut": "classe",
+      "points": 6,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-sainz",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "sainz",
+      "position": 8,
+      "statut": "classe",
+      "points": 4,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-russell",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "russell",
+      "position": 9,
+      "statut": "classe",
+      "points": 2,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-leclerc",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "leclerc",
+      "position": 10,
+      "statut": "classe",
+      "points": 1,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-hulkenberg",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "hulkenberg",
+      "position": 11,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-bortoleto",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "bortoleto",
+      "position": 12,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-bearman",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "bearman",
+      "position": 13,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-lawson",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "lawson",
+      "position": 14,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-hadjar",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "hadjar",
+      "position": 15,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-camara",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "camara",
+      "position": 16,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-stroll",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "stroll",
+      "position": 17,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-bottas",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "bottas",
+      "position": 18,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-alonso",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "alonso",
+      "position": 19,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-lindblad",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "lindblad",
+      "position": null,
+      "statut": "DNF",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-perez",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "perez",
+      "position": null,
+      "statut": "DNF",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-las-vegas-2026-albon",
+      "grandPrixId": "gp-las-vegas-2026",
+      "piloteId": "albon",
+      "position": null,
+      "statut": "DNS",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-antonelli",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "antonelli",
+      "position": 1,
+      "statut": "classe",
+      "points": 25,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-russell",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "russell",
+      "position": 2,
+      "statut": "classe",
+      "points": 18,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-piastri",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "piastri",
+      "position": 3,
+      "statut": "classe",
+      "points": 15,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-verstappen",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "verstappen",
+      "position": 4,
+      "statut": "classe",
+      "points": 12,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-norris",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "norris",
+      "position": 5,
+      "statut": "classe",
+      "points": 10,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-hamilton",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "hamilton",
+      "position": 6,
+      "statut": "classe",
+      "points": 8,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-leclerc",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "leclerc",
+      "position": 7,
+      "statut": "classe",
+      "points": 6,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-hadjar",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "hadjar",
+      "position": 8,
+      "statut": "classe",
+      "points": 4,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-lawson",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "lawson",
+      "position": 9,
+      "statut": "classe",
+      "points": 2,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-bortoleto",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "bortoleto",
+      "position": 10,
+      "statut": "classe",
+      "points": 1,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-bearman",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "bearman",
+      "position": 11,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-hulkenberg",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "hulkenberg",
+      "position": 12,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-colapinto",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "colapinto",
+      "position": 13,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-gasly",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "gasly",
+      "position": 14,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-sainz",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "sainz",
+      "position": 15,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-camara",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "camara",
+      "position": 16,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-albon",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "albon",
+      "position": 17,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-perez",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "perez",
+      "position": 18,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-bottas",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "bottas",
+      "position": 19,
+      "statut": "classe",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-alonso",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "alonso",
+      "position": null,
+      "statut": "DNF",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-stroll",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "stroll",
+      "position": null,
+      "statut": "DNF",
+      "points": 0,
+      "meilleurTour": false
+    },
+    {
+      "id": "gp-qatar-2026-lindblad",
+      "grandPrixId": "gp-qatar-2026",
+      "piloteId": "lindblad",
+      "position": null,
+      "statut": "DNF",
+      "points": 0,
+      "meilleurTour": false
     }
   ],
   "classementPilotes": [
     {
       "position": 1,
       "piloteId": "antonelli",
-      "points": 380,
-      "victoires": 6,
+      "points": 417,
+      "victoires": 7,
       "pole": 7
     },
     {
       "position": 2,
       "piloteId": "verstappen",
-      "points": 261,
-      "victoires": 3,
-      "pole": 4
+      "points": 298,
+      "victoires": 4,
+      "pole": 5
     },
     {
       "position": 3,
       "piloteId": "hamilton",
-      "points": 259,
+      "points": 273,
       "victoires": 1,
       "pole": 2
     },
     {
       "position": 4,
       "piloteId": "russell",
-      "points": 250,
+      "points": 270,
       "victoires": 3,
-      "pole": 3
+      "pole": 4
     },
     {
       "position": 5,
       "piloteId": "leclerc",
-      "points": 245,
+      "points": 252,
       "victoires": 1,
       "pole": 2
     },
     {
       "position": 6,
       "piloteId": "norris",
-      "points": 221,
+      "points": 249,
       "victoires": 3,
       "pole": 2
     },
     {
       "position": 7,
       "piloteId": "piastri",
-      "points": 144,
+      "points": 174,
       "victoires": 0,
       "pole": 0
     },
     {
       "position": 8,
       "piloteId": "hadjar",
-      "points": 107,
+      "points": 111,
       "victoires": 0,
       "pole": 0
     },
     {
       "position": 9,
       "piloteId": "lawson",
-      "points": 83,
+      "points": 85,
       "victoires": 0,
       "pole": 0
     },
     {
       "position": 10,
       "piloteId": "gasly",
-      "points": 42,
+      "points": 52,
       "victoires": 0,
       "pole": 0
     },
     {
       "position": 11,
-      "piloteId": "lindblad",
-      "points": 33,
+      "piloteId": "colapinto",
+      "points": 37,
       "victoires": 0,
       "pole": 0
     },
     {
       "position": 12,
-      "piloteId": "colapinto",
-      "points": 29,
+      "piloteId": "lindblad",
+      "points": 33,
       "victoires": 0,
       "pole": 0
     },
@@ -4734,7 +5130,7 @@
     {
       "position": 14,
       "piloteId": "bortoleto",
-      "points": 16,
+      "points": 17,
       "victoires": 0,
       "pole": 0
     },
@@ -4747,29 +5143,29 @@
     },
     {
       "position": 16,
+      "piloteId": "sainz",
+      "points": 9,
+      "victoires": 0,
+      "pole": 0
+    },
+    {
+      "position": 17,
       "piloteId": "ocon",
       "points": 7,
       "victoires": 0,
       "pole": 0
     },
     {
-      "position": 17,
+      "position": 18,
       "piloteId": "alonso",
       "points": 7,
       "victoires": 0,
       "pole": 0
     },
     {
-      "position": 18,
+      "position": 19,
       "piloteId": "tsunoda",
       "points": 6,
-      "victoires": 0,
-      "pole": 0
-    },
-    {
-      "position": 19,
-      "piloteId": "sainz",
-      "points": 5,
       "victoires": 0,
       "pole": 0
     },
@@ -4813,37 +5209,37 @@
     {
       "position": 1,
       "equipeId": "mercedes",
-      "points": 630,
-      "victoires": 9
+      "points": 687,
+      "victoires": 10
     },
     {
       "position": 2,
       "equipeId": "ferrari",
-      "points": 504,
+      "points": 525,
       "victoires": 2
     },
     {
       "position": 3,
-      "equipeId": "redbull",
-      "points": 368,
+      "equipeId": "mclaren",
+      "points": 423,
       "victoires": 3
     },
     {
       "position": 4,
-      "equipeId": "mclaren",
-      "points": 365,
-      "victoires": 3
+      "equipeId": "redbull",
+      "points": 409,
+      "victoires": 4
     },
     {
       "position": 5,
       "equipeId": "racing_bulls",
-      "points": 116,
+      "points": 118,
       "victoires": 0
     },
     {
       "position": 6,
       "equipeId": "alpine",
-      "points": 71,
+      "points": 89,
       "victoires": 0
     },
     {
@@ -4855,13 +5251,13 @@
     {
       "position": 8,
       "equipeId": "audi",
-      "points": 28,
+      "points": 29,
       "victoires": 0
     },
     {
       "position": 9,
       "equipeId": "williams",
-      "points": 9,
+      "points": 13,
       "victoires": 0
     },
     {
