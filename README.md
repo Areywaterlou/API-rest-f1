@@ -69,7 +69,7 @@ Les erreurs ont la forme `{ "code": 404, "message": "...", "details": [...] }`.
 
 ## 2. Exécuter le serveur
 
-**Prérequis** : Node.js 18 ou plus récent.
+**Prérequis** : Node.js 20 ou plus récent.
 
 ```bash
 npm install
@@ -104,6 +104,23 @@ Une fois le serveur lancé, ouvrir **http://localhost:3000/ui** permet de se pro
 - un bouton « Supprimer » appelle `DELETE` et affiche l'erreur de l'API en cas de conflit (par exemple 409 si une équipe a encore des pilotes).
 
 L'interface est une simple page HTML (`public/index.html`) sans dépendance : elle ne connaît aucune URL de l'API en dehors de `/` et navigue uniquement grâce aux liens HATEOAS (`_links`) renvoyés par le serveur. Elle ne fait pas partie de la spécification OpenAPI : l'API reste utilisable seule, avec `curl` ou Swagger.
+
+### Tests
+
+```bash
+npm test
+```
+
+Les tests d'intégration (`test/api.test.js`) n'ont aucune dépendance : ils utilisent le lanceur de tests intégré à Node (`node:test`) et `fetch`. Si aucun serveur ne tourne sur le port 3000, `npm test` démarre le serveur lui-même et l'arrête à la fin. Pour viser un autre serveur : `BASE_URL=http://127.0.0.1:4000 npm test`.
+
+Les tests créent leurs propres données (identifiants `test-...`) et les suppriment à la fin. Ils vérifient :
+
+- **HATEOAS** : chaque collection et chaque ressource contient des `_links`, et tous les liens GET renvoyés répondent 200 ;
+- **consultation** : effectifs des collections, ressources imbriquées (`/equipes/{id}/pilotes`, `/grands-prix/{id}/resultats`…), tri des résultats et des classements, filtres ;
+- **cycle de vie complet** d'un circuit avec les cinq verbes (POST avec en-tête `Location`, GET, PUT, PATCH, DELETE) ;
+- **codes d'erreur** : 400 (corps invalide, JSON mal formé, statut inconnu), 404, 409 (doublons, numéro de course, suppression d'une ressource encore référencée, position ou meilleur tour déjà attribués) et 422 (clé étrangère inexistante) ;
+- **cohérence des données** : calcul des points par le serveur, recalcul après modification de la position, suppression en cascade des résultats d'un grand prix ;
+- **interface** : `/ui` renvoie du HTML et `/` reste le point d'entrée JSON.
 
 ## 3. Jeu de données
 
