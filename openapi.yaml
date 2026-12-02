@@ -1,0 +1,1971 @@
+openapi: 3.0.3
+info:
+  title: API Formule 1 – Saison 2026
+  version: 1.0.0
+  description: 'API REST décrivant la saison 2026 de Formule 1 : circuits, grands prix, équipes, voitures, pilotes, résultats
+    et classements.
+
+
+    Les réponses suivent le principe HATEOAS : chaque ressource (et chaque collection) contient un objet `_links` qui donne
+    les liens de navigation. Le point d''entrée `GET /` liste toutes les collections.
+
+
+    Erreurs : 400 (requête invalide), 404 (ressource inconnue), 409 (conflit / règle de cohérence), 422 (référence inexistante
+    dans le corps).'
+servers:
+- url: http://localhost:3000
+  description: Serveur local
+tags:
+- name: Accueil
+  description: Point d'entrée HATEOAS
+- name: Circuits
+- name: Equipes
+- name: Voitures
+- name: Pilotes
+- name: Grands Prix
+- name: Résultats
+  description: Résultat d'un pilote dans un grand prix
+- name: Classements
+  description: Classements pilotes et constructeurs (lecture seule)
+paths:
+  /:
+    get:
+      operationId: getAccueil
+      summary: Point d'entrée de l'API (liens HATEOAS vers toutes les collections)
+      tags:
+      - Accueil
+      responses:
+        '200':
+          description: Point d'entrée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Accueil'
+  /circuits:
+    get:
+      operationId: listCircuits
+      summary: Lister les circuits
+      tags:
+      - Circuits
+      parameters:
+      - $ref: '#/components/parameters/qPays'
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CircuitCollection'
+    post:
+      operationId: createCircuit
+      summary: Créer un(e) circuit
+      tags:
+      - Circuits
+      description: L'identifiant est fourni par le client (409 s'il existe déjà).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitCreate'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circuit'
+          headers:
+            Location:
+              description: URL de la ressource créée
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /circuits/{circuitId}:
+    parameters:
+    - $ref: '#/components/parameters/circuitId'
+    get:
+      operationId: getCircuit
+      summary: Consulter un(e) circuit
+      tags:
+      - Circuits
+      responses:
+        '200':
+          description: Circuit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circuit'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replaceCircuit
+      summary: Remplacer un(e) circuit
+      tags:
+      - Circuits
+      description: Remplace tous les champs (sauf l'id).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitReplace'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circuit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateCircuit
+      summary: Modifier partiellement un(e) circuit
+      tags:
+      - Circuits
+      description: Modifie uniquement les champs fournis.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CircuitPatch'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Circuit'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteCircuit
+      summary: Supprimer un(e) circuit
+      tags:
+      - Circuits
+      description: Refusé (409) tant qu'au moins un grand prix utilise ce circuit.
+      responses:
+        '204':
+          description: Supprimé
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /equipes:
+    get:
+      operationId: listEquipes
+      summary: Lister les equipes
+      tags:
+      - Equipes
+      parameters:
+      - $ref: '#/components/parameters/qPays'
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipeCollection'
+    post:
+      operationId: createEquipe
+      summary: Créer un(e) équipe
+      tags:
+      - Equipes
+      description: L'identifiant est fourni par le client (409 s'il existe déjà).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipeCreate'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipe'
+          headers:
+            Location:
+              description: URL de la ressource créée
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /equipes/{equipeId}:
+    parameters:
+    - $ref: '#/components/parameters/equipeId'
+    get:
+      operationId: getEquipe
+      summary: Consulter un(e) équipe
+      tags:
+      - Equipes
+      responses:
+        '200':
+          description: Équipe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipe'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replaceEquipe
+      summary: Remplacer un(e) équipe
+      tags:
+      - Equipes
+      description: Remplace tous les champs (sauf l'id).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipeReplace'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipe'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: updateEquipe
+      summary: Modifier partiellement un(e) équipe
+      tags:
+      - Equipes
+      description: Modifie uniquement les champs fournis.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EquipePatch'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Equipe'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deleteEquipe
+      summary: Supprimer un(e) équipe
+      tags:
+      - Equipes
+      description: Refusé (409) tant que l'équipe a des pilotes ou des voitures. Son entrée au classement constructeurs est
+        supprimée avec elle.
+      responses:
+        '204':
+          description: Supprimé
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /voitures:
+    get:
+      operationId: listVoitures
+      summary: Lister les voitures
+      tags:
+      - Voitures
+      parameters:
+      - $ref: '#/components/parameters/qEquipeId'
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoitureCollection'
+    post:
+      operationId: createVoiture
+      summary: Créer un(e) voiture
+      tags:
+      - Voitures
+      description: L'identifiant est fourni par le client (409 s'il existe déjà). `equipeId` doit référencer une ressource
+        existante (422 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoitureCreate'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voiture'
+          headers:
+            Location:
+              description: URL de la ressource créée
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /voitures/{voitureId}:
+    parameters:
+    - $ref: '#/components/parameters/voitureId'
+    get:
+      operationId: getVoiture
+      summary: Consulter un(e) voiture
+      tags:
+      - Voitures
+      responses:
+        '200':
+          description: Voiture
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voiture'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replaceVoiture
+      summary: Remplacer un(e) voiture
+      tags:
+      - Voitures
+      description: Remplace tous les champs (sauf l'id). `equipeId` doit référencer une ressource existante (422 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoitureReplace'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voiture'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    patch:
+      operationId: updateVoiture
+      summary: Modifier partiellement un(e) voiture
+      tags:
+      - Voitures
+      description: Modifie uniquement les champs fournis. `equipeId` doit référencer une ressource existante (422 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VoiturePatch'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Voiture'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      operationId: deleteVoiture
+      summary: Supprimer un(e) voiture
+      tags:
+      - Voitures
+      description: Supprime la voiture.
+      responses:
+        '204':
+          description: Supprimé
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pilotes:
+    get:
+      operationId: listPilotes
+      summary: Lister les pilotes
+      tags:
+      - Pilotes
+      parameters:
+      - $ref: '#/components/parameters/qEquipeId'
+      - $ref: '#/components/parameters/qNationalite'
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PiloteCollection'
+    post:
+      operationId: createPilote
+      summary: Créer un(e) pilote
+      tags:
+      - Pilotes
+      description: L'identifiant est fourni par le client (409 s'il existe déjà). `equipeId` doit référencer une ressource
+        existante (422 sinon). Le numéro de course doit être unique parmi les pilotes (409 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PiloteCreate'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pilote'
+          headers:
+            Location:
+              description: URL de la ressource créée
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /pilotes/{piloteId}:
+    parameters:
+    - $ref: '#/components/parameters/piloteId'
+    get:
+      operationId: getPilote
+      summary: Consulter un(e) pilote
+      tags:
+      - Pilotes
+      responses:
+        '200':
+          description: Pilote
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pilote'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replacePilote
+      summary: Remplacer un(e) pilote
+      tags:
+      - Pilotes
+      description: Remplace tous les champs (sauf l'id). `equipeId` doit référencer une ressource existante (422 sinon). Le
+        numéro de course doit être unique parmi les pilotes (409 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PiloteReplace'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pilote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    patch:
+      operationId: updatePilote
+      summary: Modifier partiellement un(e) pilote
+      tags:
+      - Pilotes
+      description: Modifie uniquement les champs fournis. `equipeId` doit référencer une ressource existante (422 sinon).
+        Le numéro de course doit être unique parmi les pilotes (409 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PilotePatch'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pilote'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      operationId: deletePilote
+      summary: Supprimer un(e) pilote
+      tags:
+      - Pilotes
+      description: Refusé (409) tant que le pilote a des résultats. Son entrée au classement pilotes est supprimée avec lui.
+      responses:
+        '204':
+          description: Supprimé
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /grands-prix:
+    get:
+      operationId: listGrandsPrix
+      summary: Lister les grands prix
+      tags:
+      - Grands Prix
+      parameters:
+      - $ref: '#/components/parameters/qCircuitId'
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrandPrixCollection'
+    post:
+      operationId: createGrandPrix
+      summary: Créer un(e) grand prix
+      tags:
+      - Grands Prix
+      description: L'identifiant est fourni par le client (409 s'il existe déjà). `circuitId` doit référencer une ressource
+        existante (422 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrandPrixCreate'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrandPrix'
+          headers:
+            Location:
+              description: URL de la ressource créée
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /grands-prix/{grandPrixId}:
+    parameters:
+    - $ref: '#/components/parameters/grandPrixId'
+    get:
+      operationId: getGrandPrix
+      summary: Consulter un(e) grand prix
+      tags:
+      - Grands Prix
+      responses:
+        '200':
+          description: Grand prix
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrandPrix'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replaceGrandPrix
+      summary: Remplacer un(e) grand prix
+      tags:
+      - Grands Prix
+      description: Remplace tous les champs (sauf l'id). `circuitId` doit référencer une ressource existante (422 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrandPrixReplace'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrandPrix'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    patch:
+      operationId: updateGrandPrix
+      summary: Modifier partiellement un(e) grand prix
+      tags:
+      - Grands Prix
+      description: Modifie uniquement les champs fournis. `circuitId` doit référencer une ressource existante (422 sinon).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrandPrixPatch'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrandPrix'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+    delete:
+      operationId: deleteGrandPrix
+      summary: Supprimer un(e) grand prix
+      tags:
+      - Grands Prix
+      description: Supprime le grand prix et, en cascade, tous ses résultats.
+      responses:
+        '204':
+          description: Supprimé
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /circuits/{circuitId}/grands-prix:
+    parameters:
+    - $ref: '#/components/parameters/circuitId'
+    get:
+      operationId: listGrandsPrixDuCircuit
+      summary: Grands prix disputés sur un circuit
+      tags:
+      - Circuits
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GrandPrixCollection'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /equipes/{equipeId}/pilotes:
+    parameters:
+    - $ref: '#/components/parameters/equipeId'
+    get:
+      operationId: listPilotesDeLEquipe
+      summary: Pilotes d'une équipe
+      tags:
+      - Equipes
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PiloteCollection'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /equipes/{equipeId}/voitures:
+    parameters:
+    - $ref: '#/components/parameters/equipeId'
+    get:
+      operationId: listVoituresDeLEquipe
+      summary: Voitures d'une équipe
+      tags:
+      - Equipes
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VoitureCollection'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pilotes/{piloteId}/resultats:
+    parameters:
+    - $ref: '#/components/parameters/piloteId'
+    get:
+      operationId: listResultatsDuPilote
+      summary: Résultats d'un pilote
+      tags:
+      - Pilotes
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultatCollection'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /equipes/{equipeId}/classement:
+    parameters:
+    - $ref: '#/components/parameters/equipeId'
+    get:
+      operationId: getClassementDeLEquipe
+      summary: Position d'une équipe au classement constructeurs
+      tags:
+      - Classements
+      responses:
+        '200':
+          description: Classement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassementConstructeur'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pilotes/{piloteId}/classement:
+    parameters:
+    - $ref: '#/components/parameters/piloteId'
+    get:
+      operationId: getClassementDuPilote
+      summary: Position d'un pilote au classement pilotes
+      tags:
+      - Classements
+      responses:
+        '200':
+          description: Classement
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassementPilote'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /grands-prix/{grandPrixId}/resultats:
+    parameters:
+    - $ref: '#/components/parameters/grandPrixId'
+    get:
+      operationId: listResultatsDuGrandPrix
+      summary: Résultats d'un grand prix (triés par position)
+      tags:
+      - Grands Prix
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultatCollection'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: createResultat
+      summary: Ajouter un résultat à un grand prix
+      tags:
+      - Résultats
+      description: 'Règles de cohérence : un pilote n''a qu''un résultat par grand prix ; une position (non nulle) n''est
+        attribuée qu''à un seul pilote par grand prix ; un seul pilote par grand prix a le meilleur tour. Les points sont
+        calculés par le serveur d''après la position et le barème (`reglementationPoints`). Un pilote non classé a `position:
+        null`. `piloteId` doit exister (422 sinon).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultatCreate'
+      responses:
+        '201':
+          description: Créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resultat'
+          headers:
+            Location:
+              description: URL de la ressource créée
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /resultats:
+    get:
+      operationId: listResultats
+      summary: Lister tous les résultats
+      tags:
+      - Résultats
+      parameters:
+      - $ref: '#/components/parameters/qGrandPrixId'
+      - $ref: '#/components/parameters/qPiloteId'
+      responses:
+        '200':
+          description: Liste
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultatCollection'
+  /resultats/{resultatId}:
+    parameters:
+    - $ref: '#/components/parameters/resultatId'
+    get:
+      operationId: getResultat
+      summary: Consulter un résultat
+      tags:
+      - Résultats
+      responses:
+        '200':
+          description: Résultat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resultat'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: replaceResultat
+      summary: Remplacer un résultat
+      tags:
+      - Résultats
+      description: 'Règles de cohérence : un pilote n''a qu''un résultat par grand prix ; une position (non nulle) n''est
+        attribuée qu''à un seul pilote par grand prix ; un seul pilote par grand prix a le meilleur tour. Les points sont
+        calculés par le serveur d''après la position et le barème (`reglementationPoints`). Un pilote non classé a `position:
+        null`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultatReplace'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resultat'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    patch:
+      operationId: updateResultat
+      summary: Modifier partiellement un résultat
+      tags:
+      - Résultats
+      description: 'Règles de cohérence : un pilote n''a qu''un résultat par grand prix ; une position (non nulle) n''est
+        attribuée qu''à un seul pilote par grand prix ; un seul pilote par grand prix a le meilleur tour. Les points sont
+        calculés par le serveur d''après la position et le barème (`reglementationPoints`). Un pilote non classé a `position:
+        null`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResultatPatch'
+      responses:
+        '200':
+          description: Mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resultat'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      operationId: deleteResultat
+      summary: Supprimer un résultat
+      tags:
+      - Résultats
+      responses:
+        '204':
+          description: Supprimé
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /classements/pilotes:
+    get:
+      operationId: listClassementPilotes
+      summary: Classement pilotes de la saison (lecture seule)
+      tags:
+      - Classements
+      description: Instantané fourni avec le jeu de données ; il n'est pas recalculé et n'est pas modifiable via l'API.
+      responses:
+        '200':
+          description: Classement trié par position
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassementPiloteCollection'
+  /classements/constructeurs:
+    get:
+      operationId: listClassementConstructeurs
+      summary: Classement constructeurs de la saison (lecture seule)
+      tags:
+      - Classements
+      description: Instantané fourni avec le jeu de données ; il n'est pas recalculé et n'est pas modifiable via l'API.
+      responses:
+        '200':
+          description: Classement trié par position
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassementConstructeurCollection'
+components:
+  schemas:
+    Link:
+      type: object
+      required:
+      - href
+      properties:
+        href:
+          type: string
+          example: /pilotes/leclerc
+        method:
+          type: string
+          enum:
+          - GET
+          - POST
+          - PUT
+          - PATCH
+          - DELETE
+          description: Méthode HTTP à utiliser (GET par défaut)
+    Links:
+      type: object
+      readOnly: true
+      description: 'Liens HATEOAS : relation → lien'
+      additionalProperties:
+        $ref: '#/components/schemas/Link'
+    Error:
+      type: object
+      required:
+      - code
+      - message
+      properties:
+        code:
+          type: integer
+          example: 404
+        message:
+          type: string
+          example: Ressource introuvable
+        details:
+          type: array
+          items:
+            type: string
+          description: Détail des erreurs de validation
+    Circuit:
+      type: object
+      required:
+      - id
+      - nom
+      - pays
+      - longueurKm
+      - tours
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        pays:
+          type: string
+        longueurKm:
+          type: number
+          format: float
+          minimum: 0
+          exclusiveMinimum: true
+        tours:
+          type: integer
+          minimum: 1
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        id: monaco
+        nom: Circuit de Monaco
+        pays: Monaco
+        longueurKm: 3.337
+        tours: 78
+        _links:
+          self:
+            href: /circuits/monaco
+          grandsPrix:
+            href: /circuits/monaco/grands-prix
+          collection:
+            href: /circuits
+    CircuitCreate:
+      type: object
+      required:
+      - id
+      - nom
+      - pays
+      - longueurKm
+      - tours
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        pays:
+          type: string
+        longueurKm:
+          type: number
+          format: float
+          minimum: 0
+          exclusiveMinimum: true
+        tours:
+          type: integer
+          minimum: 1
+      example:
+        id: monaco
+        nom: Circuit de Monaco
+        pays: Monaco
+        longueurKm: 3.337
+        tours: 78
+    CircuitReplace:
+      type: object
+      required:
+      - nom
+      - pays
+      - longueurKm
+      - tours
+      properties:
+        nom:
+          type: string
+        pays:
+          type: string
+        longueurKm:
+          type: number
+          format: float
+          minimum: 0
+          exclusiveMinimum: true
+        tours:
+          type: integer
+          minimum: 1
+      example:
+        nom: Circuit de Monaco
+        pays: Monaco
+        longueurKm: 3.337
+        tours: 78
+    CircuitPatch:
+      type: object
+      minProperties: 1
+      properties:
+        nom:
+          type: string
+        pays:
+          type: string
+        longueurKm:
+          type: number
+          format: float
+          minimum: 0
+          exclusiveMinimum: true
+        tours:
+          type: integer
+          minimum: 1
+      description: 'Modification partielle : seuls les champs fournis sont modifiés'
+      example:
+        nom: Circuit de Monaco
+    CircuitCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Circuit'
+        _links:
+          $ref: '#/components/schemas/Links'
+    Equipe:
+      type: object
+      required:
+      - id
+      - nom
+      - pays
+      - directeur
+      - annee
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        pays:
+          type: string
+        directeur:
+          type: string
+        annee:
+          type: integer
+          description: Année d'entrée en Formule 1
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        id: ferrari
+        nom: Scuderia Ferrari
+        pays: Italie
+        directeur: Frédéric Vasseur
+        annee: 1950
+        _links:
+          self:
+            href: /equipes/ferrari
+          pilotes:
+            href: /equipes/ferrari/pilotes
+          voitures:
+            href: /equipes/ferrari/voitures
+          classement:
+            href: /equipes/ferrari/classement
+          collection:
+            href: /equipes
+    EquipeCreate:
+      type: object
+      required:
+      - id
+      - nom
+      - pays
+      - directeur
+      - annee
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        pays:
+          type: string
+        directeur:
+          type: string
+        annee:
+          type: integer
+          description: Année d'entrée en Formule 1
+      example:
+        id: ferrari
+        nom: Scuderia Ferrari
+        pays: Italie
+        directeur: Frédéric Vasseur
+        annee: 1950
+    EquipeReplace:
+      type: object
+      required:
+      - nom
+      - pays
+      - directeur
+      - annee
+      properties:
+        nom:
+          type: string
+        pays:
+          type: string
+        directeur:
+          type: string
+        annee:
+          type: integer
+          description: Année d'entrée en Formule 1
+      example:
+        nom: Scuderia Ferrari
+        pays: Italie
+        directeur: Frédéric Vasseur
+        annee: 1950
+    EquipePatch:
+      type: object
+      minProperties: 1
+      properties:
+        nom:
+          type: string
+        pays:
+          type: string
+        directeur:
+          type: string
+        annee:
+          type: integer
+          description: Année d'entrée en Formule 1
+      description: 'Modification partielle : seuls les champs fournis sont modifiés'
+      example:
+        nom: Scuderia Ferrari
+    EquipeCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Equipe'
+        _links:
+          $ref: '#/components/schemas/Links'
+    Voiture:
+      type: object
+      required:
+      - id
+      - modele
+      - moteur
+      - equipeId
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        modele:
+          type: string
+        moteur:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe propriétaire
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        id: sf26
+        modele: Ferrari SF-26
+        moteur: Ferrari 067/6
+        equipeId: ferrari
+        _links:
+          self:
+            href: /voitures/sf26
+          equipe:
+            href: /equipes/ferrari
+          collection:
+            href: /voitures
+    VoitureCreate:
+      type: object
+      required:
+      - id
+      - modele
+      - moteur
+      - equipeId
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        modele:
+          type: string
+        moteur:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe propriétaire
+      example:
+        id: sf26
+        modele: Ferrari SF-26
+        moteur: Ferrari 067/6
+        equipeId: ferrari
+    VoitureReplace:
+      type: object
+      required:
+      - modele
+      - moteur
+      - equipeId
+      properties:
+        modele:
+          type: string
+        moteur:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe propriétaire
+      example:
+        modele: Ferrari SF-26
+        moteur: Ferrari 067/6
+        equipeId: ferrari
+    VoiturePatch:
+      type: object
+      minProperties: 1
+      properties:
+        modele:
+          type: string
+        moteur:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe propriétaire
+      description: 'Modification partielle : seuls les champs fournis sont modifiés'
+      example:
+        modele: Ferrari SF-26
+    VoitureCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Voiture'
+        _links:
+          $ref: '#/components/schemas/Links'
+    Pilote:
+      type: object
+      required:
+      - id
+      - nom
+      - prenom
+      - numero
+      - nationalite
+      - equipeId
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        prenom:
+          type: string
+        numero:
+          type: integer
+          minimum: 1
+          maximum: 99
+          description: Numéro de course (unique)
+        nationalite:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe du pilote
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        id: leclerc
+        nom: Leclerc
+        prenom: Charles
+        numero: 16
+        nationalite: Monégasque
+        equipeId: ferrari
+        _links:
+          self:
+            href: /pilotes/leclerc
+          equipe:
+            href: /equipes/ferrari
+          resultats:
+            href: /pilotes/leclerc/resultats
+          classement:
+            href: /pilotes/leclerc/classement
+          collection:
+            href: /pilotes
+    PiloteCreate:
+      type: object
+      required:
+      - id
+      - nom
+      - prenom
+      - numero
+      - nationalite
+      - equipeId
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        prenom:
+          type: string
+        numero:
+          type: integer
+          minimum: 1
+          maximum: 99
+          description: Numéro de course (unique)
+        nationalite:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe du pilote
+      example:
+        id: leclerc
+        nom: Leclerc
+        prenom: Charles
+        numero: 16
+        nationalite: Monégasque
+        equipeId: ferrari
+    PiloteReplace:
+      type: object
+      required:
+      - nom
+      - prenom
+      - numero
+      - nationalite
+      - equipeId
+      properties:
+        nom:
+          type: string
+        prenom:
+          type: string
+        numero:
+          type: integer
+          minimum: 1
+          maximum: 99
+          description: Numéro de course (unique)
+        nationalite:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe du pilote
+      example:
+        nom: Leclerc
+        prenom: Charles
+        numero: 16
+        nationalite: Monégasque
+        equipeId: ferrari
+    PilotePatch:
+      type: object
+      minProperties: 1
+      properties:
+        nom:
+          type: string
+        prenom:
+          type: string
+        numero:
+          type: integer
+          minimum: 1
+          maximum: 99
+          description: Numéro de course (unique)
+        nationalite:
+          type: string
+        equipeId:
+          type: string
+          description: Identifiant de l'équipe du pilote
+      description: 'Modification partielle : seuls les champs fournis sont modifiés'
+      example:
+        nom: Leclerc
+    PiloteCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pilote'
+        _links:
+          $ref: '#/components/schemas/Links'
+    GrandPrix:
+      type: object
+      required:
+      - id
+      - nom
+      - date
+      - circuitId
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        date:
+          type: string
+          format: date
+        circuitId:
+          type: string
+          description: Identifiant du circuit
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        id: gp-monaco-2026
+        nom: Grand Prix de Monaco 2026
+        date: '2026-06-07'
+        circuitId: monaco
+        _links:
+          self:
+            href: /grands-prix/gp-monaco-2026
+          circuit:
+            href: /circuits/monaco
+          resultats:
+            href: /grands-prix/gp-monaco-2026/resultats
+          collection:
+            href: /grands-prix
+    GrandPrixCreate:
+      type: object
+      required:
+      - id
+      - nom
+      - date
+      - circuitId
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9_-]+$
+          description: Identifiant (slug) choisi par le client, unique
+        nom:
+          type: string
+        date:
+          type: string
+          format: date
+        circuitId:
+          type: string
+          description: Identifiant du circuit
+      example:
+        id: gp-monaco-2026
+        nom: Grand Prix de Monaco 2026
+        date: '2026-06-07'
+        circuitId: monaco
+    GrandPrixReplace:
+      type: object
+      required:
+      - nom
+      - date
+      - circuitId
+      properties:
+        nom:
+          type: string
+        date:
+          type: string
+          format: date
+        circuitId:
+          type: string
+          description: Identifiant du circuit
+      example:
+        nom: Grand Prix de Monaco 2026
+        date: '2026-06-07'
+        circuitId: monaco
+    GrandPrixPatch:
+      type: object
+      minProperties: 1
+      properties:
+        nom:
+          type: string
+        date:
+          type: string
+          format: date
+        circuitId:
+          type: string
+          description: Identifiant du circuit
+      description: 'Modification partielle : seuls les champs fournis sont modifiés'
+      example:
+        nom: Grand Prix de Monaco 2026
+    GrandPrixCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrandPrix'
+        _links:
+          $ref: '#/components/schemas/Links'
+    Resultat:
+      type: object
+      required:
+      - id
+      - grandPrixId
+      - piloteId
+      - statut
+      - points
+      - meilleurTour
+      properties:
+        id:
+          type: string
+          description: 'Calculé par le serveur : <grandPrixId>-<piloteId>'
+          readOnly: true
+        grandPrixId:
+          type: string
+        piloteId:
+          type: string
+        position:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: null si non classé
+        statut:
+          type: string
+          enum:
+          - classe
+          - DNF
+          - DNS
+          - NC
+          description: classe = classé ; DNF = abandon ; DNS = non partant ; NC = non classé
+        points:
+          type: integer
+          minimum: 0
+          readOnly: true
+          description: Calculés par le serveur à partir de la position et du barème de la saison
+        meilleurTour:
+          type: boolean
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        id: gp-monaco-2026-antonelli
+        grandPrixId: gp-monaco-2026
+        piloteId: antonelli
+        position: 1
+        statut: classe
+        points: 25
+        meilleurTour: true
+        _links:
+          self:
+            href: /resultats/gp-monaco-2026-antonelli
+          grandPrix:
+            href: /grands-prix/gp-monaco-2026
+          pilote:
+            href: /pilotes/antonelli
+          collection:
+            href: /resultats
+    ResultatCreate:
+      type: object
+      required:
+      - piloteId
+      - statut
+      - meilleurTour
+      properties:
+        piloteId:
+          type: string
+        position:
+          type: integer
+          minimum: 1
+          nullable: true
+        statut:
+          type: string
+          enum:
+          - classe
+          - DNF
+          - DNS
+          - NC
+          description: classe = classé ; DNF = abandon ; DNS = non partant ; NC = non classé
+        meilleurTour:
+          type: boolean
+      description: Le grand prix vient du chemin ; l'id et les points sont calculés par le serveur.
+      example:
+        piloteId: antonelli
+        position: 1
+        statut: classe
+        meilleurTour: true
+    ResultatReplace:
+      type: object
+      required:
+      - statut
+      - meilleurTour
+      properties:
+        position:
+          type: integer
+          minimum: 1
+          nullable: true
+        statut:
+          type: string
+          enum:
+          - classe
+          - DNF
+          - DNS
+          - NC
+          description: classe = classé ; DNF = abandon ; DNS = non partant ; NC = non classé
+        meilleurTour:
+          type: boolean
+      description: grandPrixId et piloteId ne sont pas modifiables (ils forment l'identité du résultat).
+      example:
+        position: 2
+        statut: classe
+        meilleurTour: false
+    ResultatPatch:
+      type: object
+      minProperties: 1
+      properties:
+        position:
+          type: integer
+          minimum: 1
+          nullable: true
+        statut:
+          type: string
+          enum:
+          - classe
+          - DNF
+          - DNS
+          - NC
+          description: classe = classé ; DNF = abandon ; DNS = non partant ; NC = non classé
+        meilleurTour:
+          type: boolean
+      example:
+        position: 3
+    ResultatCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resultat'
+        _links:
+          $ref: '#/components/schemas/Links'
+    ClassementPilote:
+      type: object
+      required:
+      - position
+      - piloteId
+      - points
+      - victoires
+      - pole
+      properties:
+        position:
+          type: integer
+        piloteId:
+          type: string
+        points:
+          type: integer
+        victoires:
+          type: integer
+        pole:
+          type: integer
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        position: 1
+        piloteId: antonelli
+        points: 380
+        victoires: 6
+        pole: 7
+        _links:
+          self:
+            href: /pilotes/antonelli/classement
+          pilote:
+            href: /pilotes/antonelli
+          collection:
+            href: /classements/pilotes
+    ClassementPiloteCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassementPilote'
+        _links:
+          $ref: '#/components/schemas/Links'
+    ClassementConstructeur:
+      type: object
+      required:
+      - position
+      - equipeId
+      - points
+      - victoires
+      properties:
+        position:
+          type: integer
+        equipeId:
+          type: string
+        points:
+          type: integer
+        victoires:
+          type: integer
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        position: 1
+        equipeId: mercedes
+        points: 630
+        victoires: 9
+        _links:
+          self:
+            href: /equipes/mercedes/classement
+          equipe:
+            href: /equipes/mercedes
+          collection:
+            href: /classements/constructeurs
+    ClassementConstructeurCollection:
+      type: object
+      required:
+      - total
+      - items
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassementConstructeur'
+        _links:
+          $ref: '#/components/schemas/Links'
+    Accueil:
+      type: object
+      properties:
+        saison:
+          type: integer
+          example: 2026
+        _links:
+          $ref: '#/components/schemas/Links'
+      example:
+        saison: 2026
+        _links:
+          self:
+            href: /
+          circuits:
+            href: /circuits
+          equipes:
+            href: /equipes
+          voitures:
+            href: /voitures
+          pilotes:
+            href: /pilotes
+          grandsPrix:
+            href: /grands-prix
+          resultats:
+            href: /resultats
+          classementPilotes:
+            href: /classements/pilotes
+          classementConstructeurs:
+            href: /classements/constructeurs
+  parameters:
+    circuitId:
+      name: circuitId
+      in: path
+      required: true
+      description: Identifiant du circuit
+      schema:
+        type: string
+    equipeId:
+      name: equipeId
+      in: path
+      required: true
+      description: Identifiant de l'équipe
+      schema:
+        type: string
+    voitureId:
+      name: voitureId
+      in: path
+      required: true
+      description: Identifiant de la voiture
+      schema:
+        type: string
+    piloteId:
+      name: piloteId
+      in: path
+      required: true
+      description: Identifiant du pilote
+      schema:
+        type: string
+    grandPrixId:
+      name: grandPrixId
+      in: path
+      required: true
+      description: Identifiant du grand prix
+      schema:
+        type: string
+    resultatId:
+      name: resultatId
+      in: path
+      required: true
+      description: Identifiant du résultat (<grandPrixId>-<piloteId>)
+      schema:
+        type: string
+    qPays:
+      name: pays
+      in: query
+      required: false
+      description: Filtrer par pays
+      schema:
+        type: string
+    qEquipeId:
+      name: equipeId
+      in: query
+      required: false
+      description: Filtrer par équipe
+      schema:
+        type: string
+    qNationalite:
+      name: nationalite
+      in: query
+      required: false
+      description: Filtrer par nationalité
+      schema:
+        type: string
+    qCircuitId:
+      name: circuitId
+      in: query
+      required: false
+      description: Filtrer par circuit
+      schema:
+        type: string
+    qGrandPrixId:
+      name: grandPrixId
+      in: query
+      required: false
+      description: Filtrer par grand prix
+      schema:
+        type: string
+    qPiloteId:
+      name: piloteId
+      in: query
+      required: false
+      description: Filtrer par pilote
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Requête invalide (corps ou paramètre mal formé)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Ressource introuvable
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflit avec l'état des données (doublon, ressource encore référencée, règle métier)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Unprocessable:
+      description: Référence inexistante dans le corps de la requête (clé étrangère invalide)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
