@@ -1,6 +1,9 @@
 import express from 'express';
 import fs from 'fs';
 import { notFoundHandler, errorHandler } from './utils/errors.js';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 import * as accueil from './controller/accueilController.js';
 import * as circuit from './controller/circuitController.js';
@@ -24,6 +27,7 @@ try {
 
 const app = express();
 app.use(express.json());
+app.use('/ui', express.static(path.join(__dirname, '..', 'public')));
 
 // Les contrôleurs reçoivent les données en 3e argument : (req, res, f1Data)
 const h = controleur => (req, res) => controleur(req, res, f1Data);

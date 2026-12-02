@@ -118,7 +118,7 @@ function renderCollection(path, data) {
     el('p', { className: 'sub', textContent: data.total + ' élément(s) — clique sur une ligne pour ouvrir' }));
   if (!items.length) { main.append(el('div', { className: 'msg', textContent: 'Aucun élément.' })); return; }
 
-  const search = el('input', { type: 'search', placeholder: 'Filtrer…' });
+  const search = el('input', { type: 'search', placeholder: 'Rechercher..' });
   const cols = Object.keys(items[0]).filter((k) => k !== '_links');
   const tbody = el('tbody');
   const rows = items.map((it) => {
