@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Formule 1 – Explorateur</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #1a1a1a; --muted: #6b6b6b; --card: #f5f5f7;
+    --line: #dcdce0; --accent: #e10600; --accent-fg: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15151a; --fg: #ececf0; --muted: #9a9aa5; --card: #202028;
+      --line: #34343f; --accent: #ff3b30; --accent-fg: #ffffff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { background: var(--accent); color: var(--accent-fg); padding: 12px 20px; }
+  header h1 { margin: 0 0 8px; font-size: 1.1rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; }
+  nav a { color: var(--accent-fg); text-decoration: none; padding: 4px 10px; border-radius: 14px;
+          background: rgba(255,255,255,.18); font-size: .9rem; }
+  nav a:hover { background: rgba(255,255,255,.32); }
+  main { max-width: 1000px; margin: 0 auto; padding: 20px; }
+  h2 { margin: 0 0 4px; font-size: 1.3rem; }
+  .sub { color: var(--muted); margin: 0 0 16px; font-size: .9rem; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .tile { display: block; padding: 18px; background: var(--card); border: 1px solid var(--line);
+          border-radius: 8px; color: var(--fg); text-decoration: none; font-weight: 600; }
+  .tile:hover { border-color: var(--accent); }
+  input[type=search] { width: 100%; padding: 8px 10px; margin-bottom: 12px; border: 1px solid var(--line);
+                       border-radius: 6px; background: var(--card); color: var(--fg); font: inherit; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: var(--card); }
+  a { color: var(--accent); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; background: var(--card);
+       border: 1px solid var(--line); border-radius: 8px; padding: 16px; margin: 0 0 16px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .chip { padding: 6px 12px; border: 1px solid var(--accent); border-radius: 16px; text-decoration: none; font-size: .9rem; }
+  .chip:hover { background: var(--accent); color: var(--accent-fg); }
+  button { font: inherit; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--accent);
+           background: transparent; color: var(--accent); cursor: pointer; }
+  button:hover { background: var(--accent); color: var(--accent-fg); }
+  .msg { padding: 10px 14px; border-radius: 6px; margin-bottom: 14px; border: 1px solid var(--line); background: var(--card); }
+  .msg.err { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏁 API Formule 1 – Saison 2026</h1>
+  <nav id="nav"></nav>
+</header>
+<main id="main">Chargement…</main>
+
+<script>
+// Explorateur HATEOAS : l'interface ne connaît aucune URL en dur (sauf "/"),
+// elle suit uniquement les liens "_links" renvoyés par l'API.
+
+// Clés étrangères -> préfixe de la collection correspondante
+const FK = { equipeId: '/equipes/', circuitId: '/circuits/', piloteId: '/pilotes/', grandPrixId: '/grands-prix/' };
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props, ...children) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  for (const c of children) e.append(c);
+  return e;
+}
+
+// Lien interne : on met le chemin de l'API dans le hash (#/pilotes/russell)
+function link(href, text, className) {
+  return el('a', { href: '#' + href, textContent: text, className: className || '' });
+}
+
+function cell(key, value) {
+  if (value === null || value === undefined) return document.createTextNode('—');
+  if (typeof value === 'boolean') return document.createTextNode(value ? '✓' : '—');
+  if (FK[key]) return link(FK[key] + value, String(value));
+  return document.createTextNode(String(value));
+}
+
+async function api(path, options) {
+  const res = await fetch(path, { headers: { Accept: 'application/json' }, ...options });
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  return { ok: res.ok, status: res.status, body };
+}
+
+function pageTitle(path) {
+  const t = path.split('/').filter(Boolean);
+  return t.length ? t.join(' / ') : 'Accueil';
+}
+
+function renderHome(data) {
+  const main = $('main');
+  main.replaceChildren(el('h2', { textContent: 'Saison ' + data.saison }),
+    el('p', { className: 'sub', textContent: 'Choisis une collection pour commencer.' }));
+  const tiles = el('div', { className: 'tiles' });
+  for (const [rel, l] of Object.entries(data._links)) {
+    if (rel === 'self') continue;
+    tiles.append(link(l.href, rel, 'tile'));
+  }
+  main.append(tiles);
+}
+
+function renderCollection(path, data) {
+  const main = $('main');
+  const items = data.items;
+  main.replaceChildren(el('h2', { textContent: pageTitle(path) }),
+    el('p', { className: 'sub', textContent: data.total + ' élément(s) — clique sur une ligne pour ouvrir' }));
+  if (!items.length) { main.append(el('div', { className: 'msg', textContent: 'Aucun élément.' })); return; }
+
+  const search = el('input', { type: 'search', placeholder: 'Filtrer…' });
+  const cols = Object.keys(items[0]).filter((k) => k !== '_links');
+  const tbody = el('tbody');
+  const rows = items.map((it) => {
+    const tr = el('tr');
+    for (const c of cols) tr.append(el('td', {}, cell(c, it[c])));
+    const self = it._links && it._links.self && it._links.self.href;
+    if (self) tr.addEventListener('click', (e) => { if (e.target.tagName !== 'A') location.hash = self; });
+    tr.dataset.text = cols.map((c) => it[c]).join(' ').toLowerCase();
+    tbody.append(tr);
+    return tr;
+  });
+  search.addEventListener('input', () => {
+    const q = search.value.toLowerCase();
+    rows.forEach((r) => { r.hidden = !r.dataset.text.includes(q); });
+  });
+  const table = el('table', {}, el('thead', {}, el('tr', {}, ...cols.map((c) => el('th', { textContent: c })))), tbody);
+  main.append(search, el('div', { className: 'scroll' }, table));
+}
+
+function renderResource(path, data) {
+  const main = $('main');
+  main.replaceChildren(el('h2', { textContent: pageTitle(path) }));
+  const dl = el('dl');
+  for (const [k, v] of Object.entries(data)) {
+    if (k === '_links') continue;
+    dl.append(el('dt', { textContent: k }), el('dd', {}, cell(k, v)));
+  }
+  main.append(dl);
+
+  const chips = el('div', { className: 'chips' });
+  for (const [rel, l] of Object.entries(data._links || {})) {
+    if (rel === 'self') continue;
+    chips.append(link(l.href, '→ ' + rel, 'chip'));
+  }
+  main.append(chips);
+
+  // Suppression (démontre aussi les règles de cohérence : 409 si la ressource est encore utilisée)
+  const status = el('div');
+  const del = el('button', { textContent: 'Supprimer' });
+  del.addEventListener('click', async () => {
+    if (!confirm('Supprimer ' + path + ' ?')) return;
+    const r = await api(path, { method: 'DELETE' });
+    if (r.ok) {
+      const back = data._links && data._links.collection && data._links.collection.href;
+      location.hash = back || '/';
+    } else {
+      const m = r.body ? r.body.message : 'Erreur';
+      const details = r.body && r.body.details ? ' (' + r.body.details.join(', ') + ')' : '';
+      status.replaceChildren(el('div', { className: 'msg err', textContent: r.status + ' – ' + m + details }));
+    }
+  });
+  main.append(status, del);
+}
+
+async function show() {
+  const path = location.hash.slice(1) || '/';
+  const r = await api(path);
+  if (!r.ok) {
+    const m = r.body ? r.body.message : 'Erreur réseau';
+    $('main').replaceChildren(el('div', { className: 'msg err', textContent: r.status + ' – ' + m }),
+      link('/', '← Retour à l’accueil'));
+    return;
+  }
+  if (path === '/') renderHome(r.body);
+  else if (r.body.items) renderCollection(path, r.body);
+  else renderResource(path, r.body);
+  window.scrollTo(0, 0);
+}
+
+async function init() {
+  const r = await api('/');
+  if (r.ok) {
+    for (const [rel, l] of Object.entries(r.body._links)) {
+      if (rel !== 'self') $('nav').append(link(l.href, rel));
+    }
+  }
+  window.addEventListener('hashchange', show);
+  show();
+}
+init();
+</script>
+</body>
+</html>
