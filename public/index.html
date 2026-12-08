@@ -23,6 +23,11 @@
   nav a { color: var(--accent-fg); text-decoration: none; padding: 4px 10px; border-radius: 14px;
           background: rgba(255,255,255,.18); font-size: .9rem; }
   nav a:hover { background: rgba(255,255,255,.32); }
+  #auth { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #auth input { width: 140px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+  #auth button { border-color: var(--accent-fg); color: var(--accent-fg); }
+  #auth button:hover { background: rgba(255,255,255,.2); }
+  #auth .msg { margin: 0; padding: 5px 8px; }
   main { max-width: 1000px; margin: 0 auto; padding: 20px; }
   h2 { margin: 0 0 4px; font-size: 1.3rem; }
   .sub { color: var(--muted); margin: 0 0 16px; font-size: .9rem; }
@@ -57,6 +62,7 @@
 <header>
   <h1>🏁 API Formule 1 – Saison 2026</h1>
   <nav id="nav"><a href="/docs">Documentation</a></nav>
+  <div id="auth"></div>
 </header>
 <main id="main">Chargement…</main>
 
@@ -89,9 +95,52 @@ function cell(key, value) {
 }
 
 async function api(path, options) {
-  const res = await fetch(path, { headers: { Accept: 'application/json' }, ...options });
+  const headers = { Accept: 'application/json', ...(options && options.headers) };
+  const token = localStorage.getItem('f1-token');
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const res = await fetch(path, { ...options, headers });
   const body = res.status === 204 ? null : await res.json().catch(() => null);
   return { ok: res.ok, status: res.status, body };
+}
+
+function renderAuth() {
+  const auth = $('auth');
+  const token = localStorage.getItem('f1-token');
+  auth.replaceChildren();
+
+  if (token) {
+    auth.append(el('span', { textContent: 'Administrateur connecté' }));
+    const logout = el('button', { type: 'button', textContent: 'Déconnexion' });
+    logout.addEventListener('click', () => {
+      localStorage.removeItem('f1-token');
+      renderAuth();
+    });
+    auth.append(logout);
+    return;
+  }
+
+  const form = el('form');
+  const username = el('input', { name: 'username', placeholder: 'Identifiant', value: 'admin', required: true });
+  const password = el('input', { name: 'password', type: 'password', placeholder: 'Mot de passe', required: true });
+  const submit = el('button', { type: 'submit', textContent: 'Connexion' });
+  const status = el('span');
+  form.append(username, password, submit, status);
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const result = await api('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username.value, password: password.value }),
+    });
+    if (result.ok) {
+      localStorage.setItem('f1-token', result.body.token);
+      renderAuth();
+      return;
+    }
+    status.className = 'msg err';
+    status.textContent = result.body ? result.body.message : 'Erreur réseau';
+  });
+  auth.append(form);
 }
 
 function pageTitle(path) {
@@ -189,6 +238,7 @@ async function show() {
 }
 
 async function init() {
+  renderAuth();
   const r = await api('/');
   if (r.ok) {
     for (const [rel, l] of Object.entries(r.body._links)) {

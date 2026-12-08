@@ -14,11 +14,16 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import jwt from 'jsonwebtoken';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let BASE = process.env.BASE_URL || '';
 let child = null;
 let childExited = false;
+let token = '';
+const ADMIN_USERNAME = process.env.ADMIN_USERNAME || 'admin';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'admin123';
+const JWT_SECRET = process.env.JWT_SECRET || 'api-test-jwt-secret-at-least-32-bytes-long';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -36,17 +41,19 @@ async function startServer() {
     assert.ok(await isUp(BASE), `Aucun serveur ne répond sur ${BASE}`);
     return;
   }
-  if (await isUp('http://127.0.0.1:3000')) {
-    BASE = 'http://127.0.0.1:3000';
-    return;
-  }
   child = spawn(process.execPath, ['src/index.js'], {
     cwd: ROOT,
-    env: { ...process.env, PORT: '3100' },
+    env: {
+      ...process.env,
+      PORT: process.env.TEST_PORT || '3100',
+      ADMIN_USERNAME,
+      ADMIN_PASSWORD,
+      JWT_SECRET,
+    },
     stdio: 'ignore',
   });
   child.on('exit', () => { childExited = true; });
-  const candidates = ['http://127.0.0.1:3100', 'http://127.0.0.1:3000'];
+  const candidates = [`http://127.0.0.1:${process.env.TEST_PORT || '3100'}`];
   for (let i = 0; i < 50; i++) {
     for (const c of candidates) {
       if (await isUp(c)) { BASE = c; return; }
@@ -58,8 +65,12 @@ async function startServer() {
 }
 
 // Appel HTTP : renvoie { status, headers, body (JSON ou null), text }
-async function call(method, url, body, rawBody) {
+async function call(method, url, body, rawBody, options = {}) {
   const opts = { method, headers: {} };
+  if (options.auth !== false && (options.token || token)) {
+    opts.headers.Authorization = `Bearer ${options.token || token}`;
+  }
+  Object.assign(opts.headers, options.headers || {});
   if (rawBody !== undefined) {
     opts.headers['Content-Type'] = 'application/json';
     opts.body = rawBody;
@@ -93,12 +104,22 @@ async function followLinks(url) {
   }
 }
 
-before(startServer);
+before(async () => {
+  await startServer();
+  const login = await call('POST', '/auth/login', {
+    username: ADMIN_USERNAME,
+    password: ADMIN_PASSWORD,
+  }, undefined, { auth: false });
+  assert.equal(login.status, 200, `Connexion de test échouée : ${login.text}`);
+  assert.equal(typeof login.body.token, 'string');
+  token = login.body.token;
+});
 
 after(async () => {
   // Nettoyage des données de test (les erreurs sont ignorées)
   for (const url of [
     '/grands-prix/gp-test-2026',
+    '/circuits/test-auth',
     '/pilotes/test-pilote',
     '/pilotes/test-pilote-bis',
     '/voitures/test-voiture',
@@ -108,6 +129,67 @@ after(async () => {
     try { await call('DELETE', url); } catch { /* ignoré */ }
   }
   if (child) child.kill();
+});
+
+describe('Authentification', () => {
+  it('connexion valide renvoie un jeton et des liens HATEOAS', async () => {
+    const r = await call('POST', '/auth/login', {
+      username: ADMIN_USERNAME,
+      password: ADMIN_PASSWORD,
+    }, undefined, { auth: false });
+    assert.equal(r.status, 200, r.text);
+    assert.equal(typeof r.body.token, 'string');
+    assert.equal(typeof r.body.expiresIn, 'string');
+    assert.equal(r.body._links.self.href, '/auth/login');
+  });
+
+  it('connexion invalide renvoie 401 au format d’erreur commun', async () => {
+    assertError(await call('POST', '/auth/login', {
+      username: ADMIN_USERNAME,
+      password: 'mot-de-passe-incorrect',
+    }, undefined, { auth: false }), 401);
+  });
+
+  it('champs de connexion manquants renvoient 400', async () => {
+    assertError(await call('POST', '/auth/login', { username: ADMIN_USERNAME }, undefined, { auth: false }), 400);
+  });
+
+  it('POST, PUT, PATCH et DELETE sans jeton ou avec un jeton invalide renvoient 401', async () => {
+    const mutations = [
+      ['POST', '/circuits', { id: 'test-auth', nom: 'Circuit Auth', pays: 'Test', longueurKm: 4, tours: 40 }],
+      ['PUT', '/circuits/test-auth', { nom: 'Circuit Auth', pays: 'Test', longueurKm: 4, tours: 40 }],
+      ['PATCH', '/circuits/test-auth', { tours: 41 }],
+      ['DELETE', '/circuits/test-auth'],
+    ];
+    for (const [method, url, body] of mutations) {
+      assertError(await call(method, url, body, undefined, { auth: false }), 401);
+      assertError(await call(method, url, body, undefined, { token: 'jeton-invalide' }), 401);
+      assertError(await call(method, url, body, undefined, {
+        headers: { Authorization: 'Basic jeton-invalide' },
+      }), 401);
+    }
+  });
+
+  it('un jeton expiré renvoie 401', async () => {
+    const expiredToken = jwt.sign({ sub: ADMIN_USERNAME }, JWT_SECRET, { expiresIn: -1 });
+    assertError(await call('PATCH', '/circuits/albert_park', { tours: 58 }, undefined, {
+      token: expiredToken,
+    }), 401);
+  });
+
+  it('les quatre méthodes de mutation réussissent avec un jeton valide', async () => {
+    const circuit = { id: 'test-auth', nom: 'Circuit Auth', pays: 'Test', longueurKm: 4, tours: 40 };
+    assert.equal((await call('POST', '/circuits', circuit)).status, 201);
+    assert.equal((await call('PUT', '/circuits/test-auth', {
+      nom: circuit.nom, pays: circuit.pays, longueurKm: circuit.longueurKm, tours: 41,
+    })).status, 200);
+    assert.equal((await call('PATCH', '/circuits/test-auth', { tours: 42 })).status, 200);
+    assert.equal((await call('DELETE', '/circuits/test-auth')).status, 204);
+  });
+
+  it('GET reste accessible sans jeton', async () => {
+    assert.equal((await call('GET', '/circuits', undefined, undefined, { auth: false })).status, 200);
+  });
 });
 
 describe('Accueil et HATEOAS', () => {
@@ -165,7 +247,7 @@ describe('Consultation (GET)', () => {
     ['/voitures', 11],
     ['/pilotes', 25],
     ['/grands-prix', 23],
-    ['/classements/pilotes', 24],
+    ['/classements/pilotes', 25],
     ['/classements/constructeurs', 11],
   ];
   for (const [url, n] of attendus) {
@@ -210,10 +292,10 @@ describe('Consultation (GET)', () => {
     assert.equal(classes[0].points, 25);
   });
 
-  it('GET /grands-prix/gp-abu-dhabi-2026/resultats renvoie une collection vide', async () => {
+  it('GET /grands-prix/gp-abu-dhabi-2026/resultats renvoie les 22 résultats', async () => {
     const r = await call('GET', '/grands-prix/gp-abu-dhabi-2026/resultats');
     assert.equal(r.status, 200);
-    assert.equal(r.body.total, 0);
+    assert.equal(r.body.total, 22);
   });
 
   it('GET /pilotes/antonelli/resultats ne contient que des résultats d’Antonelli', async () => {

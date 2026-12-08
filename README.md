@@ -23,6 +23,19 @@ Une **interface web minimale** est aussi disponible sur `/ui` pour parcourir l'A
 | **ClassementPilote** | position, piloteId, points, victoires, pole | 1 → 1 pilote |
 | **ClassementConstructeur** | position, equipeId, points, victoires | 1 → 1 équipe |
 
+### Diagramme UML
+
+```mermaid
+classDiagram
+  Circuit "1" --> "*" GrandPrix : accueille
+  GrandPrix "1" --> "*" Resultat : contient
+  Equipe "1" --> "*" Pilote : engage
+  Equipe "1" --> "*" Voiture : utilise
+  Pilote "1" --> "*" Resultat : obtient
+  Pilote "1" --> "0..1" ClassementPilote : classement
+  Equipe "1" --> "0..1" ClassementConstructeur : classement
+```
+
 ### Règles de cohérence
 
 Les règles ci-dessous sont définies dans la spécification OpenAPI et appliquées par le serveur :
@@ -43,6 +56,7 @@ Les règles ci-dessous sont définies dans la spécification OpenAPI et appliqu�
 | Ressource | Routes |
 |---|---|
 | Accueil | `GET /` |
+| Authentification | `POST /auth/login` |
 | Circuits | `GET/POST /circuits`, `GET/PUT/PATCH/DELETE /circuits/{id}`, `GET /circuits/{id}/grands-prix` |
 | Équipes | `GET/POST /equipes`, `GET/PUT/PATCH/DELETE /equipes/{id}`, `GET /equipes/{id}/pilotes`, `/voitures`, `/classement` |
 | Voitures | `GET/POST /voitures`, `GET/PUT/PATCH/DELETE /voitures/{id}` |
@@ -84,11 +98,33 @@ Exemples :
 curl http://localhost:3000/pilotes/russell
 curl "http://localhost:3000/pilotes?equipeId=mercedes"
 curl http://localhost:3000/grands-prix/gp-qatar-2026/resultats
+curl -X POST http://localhost:3000/auth/login \
+     -H "Content-Type: application/json" \
+     -d '{"username":"admin","password":"admin123"}'
 curl -X PATCH http://localhost:3000/circuits/albert_park \
+     -H "Authorization: Bearer <token>" \
      -H "Content-Type: application/json" -d '{"tours": 57}'
 ```
 
 Les données sont chargées en mémoire au démarrage depuis `data.json` : les modifications faites via l'API ne sont pas sauvegardées et un redémarrage restaure le jeu de données d'origine (tests déterministes).
+
+### Authentification
+
+Toutes les routes `GET` restent publiques. Les opérations de modification (`POST`, `PUT`, `PATCH`, `DELETE`), y compris sur les résultats, nécessitent un jeton Bearer. La connexion est disponible sur `POST /auth/login` avec `{ "username": "...", "password": "..." }`. Par défaut, les identifiants de démonstration sont `admin` / `admin123` ; ils ne doivent pas être conservés pour une API exposée.
+
+Pour personnaliser les identifiants et le secret JWT, copier `.env.example` vers `.env`, puis modifier ses valeurs. `JWT_EXPIRES_IN` configure la durée de validité (par défaut `1h`) ; choisir un secret aléatoire long pour `JWT_SECRET`. Le fichier `.env` est ignoré par Git.
+
+Exemple PowerShell pour obtenir un jeton et appeler une route protégée :
+
+```powershell
+$login = Invoke-RestMethod -Method Post http://localhost:3000/auth/login `
+  -ContentType 'application/json' -Body '{"username":"admin","password":"admin123"}'
+Invoke-RestMethod -Method Patch http://localhost:3000/circuits/albert_park `
+  -Headers @{ Authorization = "Bearer $($login.token)" } `
+  -ContentType 'application/json' -Body '{"tours":57}'
+```
+
+L'interface `/ui` permet également de se connecter ; elle joint le jeton aux requêtes de suppression.
 
 ### Interface web (`/ui`)
 
@@ -107,7 +143,7 @@ L'interface est une simple page HTML (`public/index.html`) sans dépendance : el
 npm test
 ```
 
-Les tests d'intégration (`test/api.test.js`) n'ont aucune dépendance : ils utilisent le lanceur de tests intégré à Node (`node:test`) et `fetch`. Si aucun serveur ne tourne sur le port 3000, `npm test` démarre le serveur lui-même et l'arrête à la fin. Pour viser un autre serveur : `BASE_URL=http://127.0.0.1:4000 npm test`.
+Les tests d'intégration (`test/api.test.js`) utilisent le lanceur de tests intégré à Node (`node:test`) et `fetch`. Sans `BASE_URL`, `npm test` démarre un serveur isolé sur le port 3100 puis l'arrête à la fin (personnalisable avec `TEST_PORT`). Pour viser un serveur déjà lancé : `BASE_URL=http://127.0.0.1:4000 npm test` (et définir `ADMIN_USERNAME` / `ADMIN_PASSWORD` si ses identifiants diffèrent des valeurs de démonstration).
 
 Les tests créent leurs propres données (identifiants `test-...`) et les suppriment à la fin. Ils vérifient :
 
@@ -115,6 +151,7 @@ Les tests créent leurs propres données (identifiants `test-...`) et les suppri
 - **consultation** : effectifs des collections, ressources imbriquées (`/equipes/{id}/pilotes`, `/grands-prix/{id}/resultats`…), tri des résultats et des classements, filtres ;
 - **cycle de vie complet** d'un circuit avec les cinq verbes (POST avec en-tête `Location`, GET, PUT, PATCH, DELETE) ;
 - **codes d'erreur** : 400 (corps invalide, JSON mal formé, statut inconnu), 404, 409 (doublons, numéro de course, suppression d'une ressource encore référencée, position ou meilleur tour déjà attribués) et 422 (clé étrangère inexistante) ;
+- **authentification** : connexion valide et invalide, erreurs 401 sur les mutations sans jeton ou avec un jeton invalide/expiré, mutation autorisée avec un jeton valide et GET public ;
 - **cohérence des données** : calcul des points par le serveur, recalcul après modification de la position, suppression en cascade des résultats d'un grand prix ;
 - **interface** : `/ui` renvoie du HTML et `/` reste le point d'entrée JSON.
 
@@ -129,12 +166,12 @@ Fichier [`data.json`](data.json), construit à la main d'après les résultats o
 | voitures | 11 |
 | pilotes | 25 |
 | grandsPrix | 23 |
-| resultats | 484 (22 grands prix) |
-| classementPilotes | 24
-| classementConstructeurs | 11 |
+| resultats | 506 (23 grands prix) |
+| classementPilotes | 25 |
+| classementConstructeurs | 11 | |
 
 - Le fichier contient aussi le barème de points (`reglementationPoints`).
-- Les résultats vont du Grand Prix d'Australie à celui du Qatar. Le Grand Prix d'Abu Dhabi (6 décembre 2026) n'a pas encore de résultats : il sert de cas de test pour une collection vide et pour l'ajout de résultats via `POST /grands-prix/gp-abu-dhabi-2026/resultats`.
+- Les résultats couvrent les 23 grands prix, de l'Australie à Abu Dhabi (6 décembre 2026).
 - Les statuts possibles d'un résultat sont `classe`, `DNF`, `DNS` et `NC`. Un pilote non classé a `position: null`.
 - Les classements sont un instantané lié au jeu de données.
 

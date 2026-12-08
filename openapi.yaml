@@ -10,14 +10,16 @@ info:
     les liens de navigation. Le point d''entrée `GET /` liste toutes les collections.
 
 
-    Erreurs : 400 (requête invalide), 404 (ressource inconnue), 409 (conflit / règle de cohérence), 422 (référence inexistante
-    dans le corps).'
+    Erreurs : 400 (requête invalide), 401 (authentification absente ou invalide), 404 (ressource inconnue), 409 (conflit / règle
+    de cohérence), 422 (référence inexistante dans le corps).'
 servers:
 - url: http://localhost:3000
   description: Serveur local
 tags:
 - name: Accueil
   description: Point d'entrée HATEOAS
+- name: Authentification
+  description: Connexion administrateur
 - name: Circuits
 - name: Equipes
 - name: Voitures
@@ -28,6 +30,29 @@ tags:
 - name: Classements
   description: Classements pilotes et constructeurs (lecture seule)
 paths:
+  /auth/login:
+    post:
+      operationId: login
+      summary: Obtenir un jeton JWT
+      tags:
+      - Authentification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /:
     get:
       operationId: getAccueil
@@ -57,6 +82,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/CircuitCollection'
     post:
+      security:
+      - bearerAuth: []
       operationId: createCircuit
       summary: Créer un(e) circuit
       tags:
@@ -69,6 +96,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CircuitCreate'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '201':
           description: Créé
           content:
@@ -102,6 +131,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     put:
+      security:
+      - bearerAuth: []
       operationId: replaceCircuit
       summary: Remplacer un(e) circuit
       tags:
@@ -114,6 +145,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CircuitReplace'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -125,6 +158,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     patch:
+      security:
+      - bearerAuth: []
       operationId: updateCircuit
       summary: Modifier partiellement un(e) circuit
       tags:
@@ -137,6 +172,8 @@ paths:
             schema:
               $ref: '#/components/schemas/CircuitPatch'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -148,12 +185,16 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     delete:
+      security:
+      - bearerAuth: []
       operationId: deleteCircuit
       summary: Supprimer un(e) circuit
       tags:
       - Circuits
       description: Refusé (409) tant qu'au moins un grand prix utilise ce circuit.
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '204':
           description: Supprimé
         '404':
@@ -176,6 +217,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/EquipeCollection'
     post:
+      security:
+      - bearerAuth: []
       operationId: createEquipe
       summary: Créer un(e) équipe
       tags:
@@ -188,6 +231,8 @@ paths:
             schema:
               $ref: '#/components/schemas/EquipeCreate'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '201':
           description: Créé
           content:
@@ -221,6 +266,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     put:
+      security:
+      - bearerAuth: []
       operationId: replaceEquipe
       summary: Remplacer un(e) équipe
       tags:
@@ -233,6 +280,8 @@ paths:
             schema:
               $ref: '#/components/schemas/EquipeReplace'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -244,6 +293,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     patch:
+      security:
+      - bearerAuth: []
       operationId: updateEquipe
       summary: Modifier partiellement un(e) équipe
       tags:
@@ -256,6 +307,8 @@ paths:
             schema:
               $ref: '#/components/schemas/EquipePatch'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -267,6 +320,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     delete:
+      security:
+      - bearerAuth: []
       operationId: deleteEquipe
       summary: Supprimer un(e) équipe
       tags:
@@ -274,6 +329,8 @@ paths:
       description: Refusé (409) tant que l'équipe a des pilotes ou des voitures. Son entrée au classement constructeurs est
         supprimée avec elle.
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '204':
           description: Supprimé
         '404':
@@ -296,6 +353,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/VoitureCollection'
     post:
+      security:
+      - bearerAuth: []
       operationId: createVoiture
       summary: Créer un(e) voiture
       tags:
@@ -309,6 +368,8 @@ paths:
             schema:
               $ref: '#/components/schemas/VoitureCreate'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '201':
           description: Créé
           content:
@@ -344,6 +405,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     put:
+      security:
+      - bearerAuth: []
       operationId: replaceVoiture
       summary: Remplacer un(e) voiture
       tags:
@@ -356,6 +419,8 @@ paths:
             schema:
               $ref: '#/components/schemas/VoitureReplace'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -369,6 +434,8 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
     patch:
+      security:
+      - bearerAuth: []
       operationId: updateVoiture
       summary: Modifier partiellement un(e) voiture
       tags:
@@ -381,6 +448,8 @@ paths:
             schema:
               $ref: '#/components/schemas/VoiturePatch'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -394,12 +463,16 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
     delete:
+      security:
+      - bearerAuth: []
       operationId: deleteVoiture
       summary: Supprimer un(e) voiture
       tags:
       - Voitures
       description: Supprime la voiture.
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '204':
           description: Supprimé
         '404':
@@ -421,6 +494,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/PiloteCollection'
     post:
+      security:
+      - bearerAuth: []
       operationId: createPilote
       summary: Créer un(e) pilote
       tags:
@@ -434,6 +509,8 @@ paths:
             schema:
               $ref: '#/components/schemas/PiloteCreate'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '201':
           description: Créé
           content:
@@ -469,6 +546,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     put:
+      security:
+      - bearerAuth: []
       operationId: replacePilote
       summary: Remplacer un(e) pilote
       tags:
@@ -482,6 +561,8 @@ paths:
             schema:
               $ref: '#/components/schemas/PiloteReplace'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -497,6 +578,8 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
     patch:
+      security:
+      - bearerAuth: []
       operationId: updatePilote
       summary: Modifier partiellement un(e) pilote
       tags:
@@ -510,6 +593,8 @@ paths:
             schema:
               $ref: '#/components/schemas/PilotePatch'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -525,12 +610,16 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
     delete:
+      security:
+      - bearerAuth: []
       operationId: deletePilote
       summary: Supprimer un(e) pilote
       tags:
       - Pilotes
       description: Refusé (409) tant que le pilote a des résultats. Son entrée au classement pilotes est supprimée avec lui.
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '204':
           description: Supprimé
         '404':
@@ -553,6 +642,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/GrandPrixCollection'
     post:
+      security:
+      - bearerAuth: []
       operationId: createGrandPrix
       summary: Créer un(e) grand prix
       tags:
@@ -566,6 +657,8 @@ paths:
             schema:
               $ref: '#/components/schemas/GrandPrixCreate'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '201':
           description: Créé
           content:
@@ -601,6 +694,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     put:
+      security:
+      - bearerAuth: []
       operationId: replaceGrandPrix
       summary: Remplacer un(e) grand prix
       tags:
@@ -613,6 +708,8 @@ paths:
             schema:
               $ref: '#/components/schemas/GrandPrixReplace'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -626,6 +723,8 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
     patch:
+      security:
+      - bearerAuth: []
       operationId: updateGrandPrix
       summary: Modifier partiellement un(e) grand prix
       tags:
@@ -638,6 +737,8 @@ paths:
             schema:
               $ref: '#/components/schemas/GrandPrixPatch'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -651,12 +752,16 @@ paths:
         '422':
           $ref: '#/components/responses/Unprocessable'
     delete:
+      security:
+      - bearerAuth: []
       operationId: deleteGrandPrix
       summary: Supprimer un(e) grand prix
       tags:
       - Grands Prix
       description: Supprime le grand prix et, en cascade, tous ses résultats.
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '204':
           description: Supprimé
         '404':
@@ -781,6 +886,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     post:
+      security:
+      - bearerAuth: []
       operationId: createResultat
       summary: Ajouter un résultat à un grand prix
       tags:
@@ -796,6 +903,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ResultatCreate'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '201':
           description: Créé
           content:
@@ -849,6 +958,8 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
     put:
+      security:
+      - bearerAuth: []
       operationId: replaceResultat
       summary: Remplacer un résultat
       tags:
@@ -864,6 +975,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ResultatReplace'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -877,6 +990,8 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
     patch:
+      security:
+      - bearerAuth: []
       operationId: updateResultat
       summary: Modifier partiellement un résultat
       tags:
@@ -892,6 +1007,8 @@ paths:
             schema:
               $ref: '#/components/schemas/ResultatPatch'
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '200':
           description: Mis à jour
           content:
@@ -905,11 +1022,15 @@ paths:
         '409':
           $ref: '#/components/responses/Conflict'
     delete:
+      security:
+      - bearerAuth: []
       operationId: deleteResultat
       summary: Supprimer un résultat
       tags:
       - Résultats
       responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
         '204':
           description: Supprimé
         '404':
@@ -943,7 +1064,40 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClassementConstructeurCollection'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
   schemas:
+    LoginRequest:
+      type: object
+      required:
+      - username
+      - password
+      properties:
+        username:
+          type: string
+          example: admin
+        password:
+          type: string
+          format: password
+          example: admin123
+    LoginResponse:
+      type: object
+      required:
+      - token
+      - expiresIn
+      - _links
+      properties:
+        token:
+          type: string
+          description: Jeton JWT à transmettre comme jeton Bearer dans l'en-tête Authorization
+        expiresIn:
+          type: string
+          example: 1h
+        _links:
+          $ref: '#/components/schemas/Links'
     Link:
       type: object
       required:
@@ -1945,6 +2099,12 @@ components:
       schema:
         type: string
   responses:
+    Unauthorized:
+      description: Authentification absente, invalide ou expirée
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
     BadRequest:
       description: Requête invalide (corps ou paramètre mal formé)
       content:
