@@ -23,19 +23,6 @@ Une **interface web minimale** est aussi disponible sur `/ui` pour parcourir l'A
 | **ClassementPilote** | position, piloteId, points, victoires, pole | 1 → 1 pilote |
 | **ClassementConstructeur** | position, equipeId, points, victoires | 1 → 1 équipe |
 
-### Diagramme UML
-
-```mermaid
-classDiagram
-  Circuit "1" --> "*" GrandPrix : accueille
-  GrandPrix "1" --> "*" Resultat : contient
-  Equipe "1" --> "*" Pilote : engage
-  Equipe "1" --> "*" Voiture : utilise
-  Pilote "1" --> "*" Resultat : obtient
-  Pilote "1" --> "0..1" ClassementPilote : classement
-  Equipe "1" --> "0..1" ClassementConstructeur : classement
-```
-
 ### Règles de cohérence
 
 Les règles ci-dessous sont définies dans la spécification OpenAPI et appliquées par le serveur :
@@ -73,7 +60,7 @@ La spécification complète est dans [`openapi.yaml`](openapi.yaml).
 
 ### Codes d'erreur
 
-`400` requête invalide · `404` ressource inconnue · `409` conflit ou règle de cohérence · `422` référence inexistante dans le corps.
+`400` requête invalide · `401` non authentifié ou jeton invalide · `404` ressource inconnue · `409` conflit ou règle de cohérence · `422` référence inexistante dans le corps.
 Les erreurs ont la forme `{ "code": 404, "message": "...", "details": [...] }`.
 
 ## 2. Exécuter le serveur
@@ -168,7 +155,7 @@ Fichier [`data.json`](data.json), construit à la main d'après les résultats o
 | grandsPrix | 23 |
 | resultats | 506 (23 grands prix) |
 | classementPilotes | 25 |
-| classementConstructeurs | 11 | |
+| classementConstructeurs | 11 |
 
 - Le fichier contient aussi le barème de points (`reglementationPoints`).
 - Les résultats couvrent les 23 grands prix, de l'Australie à Abu Dhabi (6 décembre 2026).
